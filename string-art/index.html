@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font:14px system-ui,sans-serif;background:#f1f3ef}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>String Art</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f1f3ef; --panel:#ffffff; --panel2:#e8ebe4; --sunk:#dfe3da;
+  --line:#d2d7ca; --line2:#bcc3b3;
+  --ink:#1a1e20; --ink2:#5b6461; --ink3:#848d88;
+  --copper:#b1552a; --copper2:#8b3f1d;
+  --steel:#5b6d79;
+  --ok:#3a7350; --warn:#8e6410; --bad:#9f3527;
+  --okBg:#e2efe5; --warnBg:#f6ecd6; --badBg:#f7e1dd;
+  --view:#13161a;
+  --r:3px;
+  --sans:"Barlow",ui-sans-serif,system-ui,sans-serif;
+  --cond:"Barlow Condensed","Barlow",ui-sans-serif,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#131719; --panel:#1b1f22; --panel2:#22272a; --sunk:#171b1d;
+    --line:#2f3639; --line2:#414a4e;
+    --ink:#e5e9e5; --ink2:#9ba5a1; --ink3:#78827e;
+    --copper:#d77a45; --copper2:#b1552a;
+    --steel:#7e93a1;
+    --ok:#6fb98a; --warn:#d1a24b; --bad:#d9705f;
+    --okBg:#1c2b22; --warnBg:#2e2717; --badBg:#301d1a;
+    --view:#0f1215;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#131719; --panel:#1b1f22; --panel2:#22272a; --sunk:#171b1d;
+  --line:#2f3639; --line2:#414a4e;
+  --ink:#e5e9e5; --ink2:#9ba5a1; --ink3:#78827e;
+  --copper:#d77a45; --copper2:#b1552a;
+  --steel:#7e93a1;
+  --ok:#6fb98a; --warn:#d1a24b; --bad:#d9705f;
+  --okBg:#1c2b22; --warnBg:#2e2717; --badBg:#301d1a;
+  --view:#0f1215;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.wrap{padding:0 16px;padding-block:18px 40px;max-width:1440px;margin:0 auto}
+
+.mast{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:18px}
+.mast h1{font-family:var(--cond);font-weight:700;font-size:30px;letter-spacing:.01em;margin:0;line-height:1;text-transform:uppercase}
+.mast h1 em{font-style:normal;color:var(--copper)}
+.mast p{margin:4px 0 0;color:var(--ink2);font-size:13px;max-width:58ch}
+.machine{font-family:var(--mono);font-size:11px;color:var(--ink3);text-align:right;line-height:1.7;white-space:nowrap}
+.machine b{color:var(--ink2);font-weight:500}
+a.sib{display:block;text-align:right;margin-top:6px;font-family:var(--mono);font-size:11px;
+  color:var(--ink3);text-decoration:none;border-bottom:1px solid transparent}
+a.sib:hover{color:var(--copper)}
+
+.cols{display:grid;grid-template-columns:336px minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:1000px){.cols{grid-template-columns:minmax(0,1fr)}.rail{order:2}.stage{order:1}}
+
+.rail{display:flex;flex-direction:column;gap:10px}
+fieldset{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);margin:0;padding:10px 12px 12px;min-width:0}
+legend{font-family:var(--cond);font-weight:600;text-transform:uppercase;letter-spacing:.09em;font-size:12px;
+  color:var(--ink2);padding:0 6px;margin-left:-4px}
+legend .n{color:var(--copper);font-family:var(--mono);font-size:10px;margin-right:5px}
+.row{display:grid;grid-template-columns:1fr 96px;align-items:center;gap:6px 8px;padding:2.5px 0}
+.row label{font-size:12.5px;color:var(--ink2)}
+.row label b{color:var(--ink);font-weight:500}
+.u{font-family:var(--mono);font-size:10px;color:var(--ink3)}
+input[type=number],input[type=text],select{width:100%;font-family:var(--mono);font-size:12.5px;
+  padding:4px 6px;border:1px solid var(--line2);border-radius:2px;background:var(--panel);color:var(--ink);
+  text-align:right}
+select,input[type=text]{text-align:left}
+input:disabled{background:var(--panel2);color:var(--ink3)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--copper);outline-offset:1px}
+.chk{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:12.5px;color:var(--ink2);cursor:pointer}
+.chk input{accent-color:var(--copper);margin:0;flex:none}
+.sub{grid-column:1/-1;font-size:11px;color:var(--ink3);margin:2px 0 4px;line-height:1.45}
+.sub code{font-family:var(--mono);font-size:10.5px}
+hr.sep{border:0;border-top:1px dashed var(--line);margin:9px -12px 8px}
+.derived{font-family:var(--mono);font-size:11px;color:var(--ink2);background:var(--panel2);
+  border-radius:2px;padding:6px 8px;margin-top:8px;line-height:1.7}
+.derived b{color:var(--copper);font-weight:500}
+.derived .badt{color:var(--bad)}
+.derived .warnt{color:var(--warn)}
+.pthead,.ptrow{display:grid;grid-template-columns:20px 1fr 1fr;gap:4px;align-items:center}
+.pthead.z,.ptrow.z{grid-template-columns:20px 1fr 1fr 1fr}
+.ptrow{padding:1.5px 0}
+.pthead{font-family:var(--cond);font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3);padding:4px 0 2px}
+.ptrow>span{font-family:var(--mono);font-size:10px;color:var(--ink3)}
+.ptrow input{padding:3px 5px;font-size:11.5px}
+button.mini{font-family:var(--cond);text-transform:uppercase;letter-spacing:.07em;font-size:10.5px;font-weight:600;
+  border:1px dashed var(--line2);background:none;color:var(--ink2);padding:2px 9px;border-radius:2px;cursor:pointer;margin-top:5px}
+button.mini:hover{border-style:solid;color:var(--ink)}
+
+.stage{display:flex;flex-direction:column;gap:14px}
+.viewbox{background:var(--view);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.vbar{display:flex;align-items:center;gap:4px;padding:6px 8px;border-bottom:1px solid #2a3138;flex-wrap:wrap}
+.tab{font-family:var(--cond);text-transform:uppercase;letter-spacing:.08em;font-size:12px;font-weight:600;
+  background:none;border:1px solid transparent;color:#8d9aa4;padding:3px 10px;border-radius:2px;cursor:pointer}
+.tab[aria-selected=true]{color:#fff;border-color:#3b454d;background:#1e252b}
+.vbar .spacer{flex:1}
+.vbar .hint{font-family:var(--mono);font-size:10px;color:#5d6871}
+canvas{display:block;width:100%;height:450px;touch-action:none}
+@media (max-width:1000px){canvas{height:340px}}
+
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:0;background:var(--panel);
+  border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.ro{background:var(--panel);padding:8px 10px;box-shadow:1px 0 0 var(--line),0 1px 0 var(--line)}
+.ro dt{font-family:var(--cond);text-transform:uppercase;letter-spacing:.07em;font-size:10.5px;color:var(--ink3);margin:0}
+.ro dd{margin:1px 0 0;font-family:var(--mono);font-size:16px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink)}
+.ro dd s{text-decoration:none;font-size:10.5px;color:var(--ink3);margin-left:2px}
+.ro.hot dd{color:var(--bad)}
+
+.notes{display:flex;flex-direction:column;gap:6px}
+.note{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;padding:7px 10px;border-radius:2px;border-left:3px solid}
+.note .k{font-family:var(--cond);text-transform:uppercase;letter-spacing:.07em;font-weight:600;font-size:11px;flex:none;padding-top:1px}
+.n-bad{background:var(--badBg);border-color:var(--bad);color:var(--bad)}
+.n-warn{background:var(--warnBg);border-color:var(--warn);color:var(--warn)}
+.n-ok{background:var(--okBg);border-color:var(--ok);color:var(--ok)}
+.note span.t{color:var(--ink)}
+
+.out{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
+.outbar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.outbar h2{font-family:var(--cond);text-transform:uppercase;letter-spacing:.09em;font-size:13px;margin:0;font-weight:600}
+.outbar .meta{font-family:var(--mono);font-size:11px;color:var(--ink3)}
+.outbar .spacer{flex:1}
+.outbar select{width:auto;min-width:150px}
+button.act{font-family:var(--cond);text-transform:uppercase;letter-spacing:.08em;font-weight:600;font-size:12px;
+  border:1px solid var(--line2);background:var(--panel2);color:var(--ink);padding:5px 12px;border-radius:2px;cursor:pointer}
+button.act:hover{border-color:var(--ink3)}
+button.act.pri{background:var(--copper);border-color:var(--copper2);color:#fff}
+button.act.pri:hover{background:var(--copper2)}
+button.act[disabled]{opacity:.45;cursor:not-allowed}
+pre.gcode{margin:0;padding:10px 12px;font-family:var(--mono);font-size:11.5px;line-height:1.55;
+  background:var(--sunk);color:var(--ink2);max-height:300px;overflow:auto;white-space:pre}
+pre.gcode b{color:var(--copper);font-weight:500}
+pre.gcode i{color:var(--ink3);font-style:normal}
+
+.foot{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px 26px}
+.foot section h3{font-family:var(--cond);text-transform:uppercase;letter-spacing:.08em;font-size:11.5px;
+  color:var(--ink2);margin:0 0 4px}
+.foot p{margin:0 0 6px;font-size:12.5px;color:var(--ink3);line-height:1.5}
+.foot code{font-family:var(--mono);font-size:11.5px;color:var(--ink2)}
+.credit{margin:18px 0 0;padding-top:11px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:11px;color:var(--ink3);text-align:center}
+.credit a{color:var(--ink2);text-decoration:none;border-bottom:1px solid var(--line2)}
+.credit a:hover{color:var(--copper);border-color:var(--copper)}
+.credit b{color:var(--ink2);font-weight:500}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head><body>
+<style>
+.views{display:grid;grid-template-columns:1fr 1fr;gap:0}
+@media (max-width:700px){.views{grid-template-columns:1fr}}
+.views figure{margin:0;padding:10px;display:flex;flex-direction:column;gap:6px;border-right:1px solid #2a3138}
+.views figure:last-child{border-right:0}
+.views figcaption{font-family:var(--cond);text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:#8d9aa4;display:flex;justify-content:space-between}
+.views canvas{width:100%;height:auto;aspect-ratio:1/1;background:#2a3036;border-radius:2px}
+#cvPhoto{cursor:grab}
+.prog{height:4px;background:#2a3138}
+.prog i{display:block;height:100%;width:0;background:var(--copper);transition:width .1s}
+input[type=range]{width:100%;accent-color:var(--copper)}
+input[type=file]{font-size:12px;width:100%}
+.ptrow.n4,.pthead.n4{grid-template-columns:44px 1fr 1fr}
+</style>
+
+<div class="wrap">
+<header class="mast">
+  <div>
+    <h1>String <em>Art</em></h1>
+    <p>Portrait string art G-code for an Ender 3 class printer. A hand-nailed board sits on the bed; the thread nozzle drops outside the nail circle and slides behind each nail, so it never has to fit between nails.</p>
+  </div>
+  <div>
+    <div class="machine">Ender 3 · stock Marlin · no G38.2</div>
+    <a class="sib" href="../index.html">Axial Coil Winder →</a>
+  </div>
+</header>
+
+<div class="cols">
+<form class="rail" id="form" autocomplete="off">
+
+  <fieldset>
+    <legend><span class="n">01</span>Photo</legend>
+    <input type="file" id="file" accept="image/*">
+    <p class="sub">Drag the photo to move it inside the circle, scroll or use the slider to zoom. The top of the picture faces the back of the printer (+Y).</p>
+    <div class="row"><label for="zoom">Zoom</label><input type="range" id="zoom" min="1" max="4" step="0.01" value="1"></div>
+    <div class="row"><label for="bri">Brightness</label><input type="range" id="bri" min="-0.5" max="0.5" step="0.01" value="0"></div>
+    <div class="row"><label for="con">Contrast</label><input type="range" id="con" min="0.5" max="2.5" step="0.01" value="1.3"></div>
+    <div class="row"><label for="gam">Gamma</label><input type="range" id="gam" min="0.4" max="2.5" step="0.01" value="1"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend><span class="n">02</span>Board</legend>
+    <div class="row"><label for="nN">Nails</label><input type="number" id="nN" value="180" step="1" min="40" max="400"></div>
+    <div class="row"><label for="dia">Nail circle Ø <span class="u">mm</span></label><input type="number" id="dia" value="190" step="0.5" min="50"></div>
+    <div class="row"><label for="nailD">Nail Ø <span class="u">mm</span></label><input type="number" id="nailD" value="1.2" step="0.1" min="0.3"></div>
+    <div class="row"><label for="nailH">Nail height <span class="u">mm</span></label><input type="number" id="nailH" value="12" step="0.5" min="1"></div>
+    <div class="row"><label for="start">Start nail</label><input type="number" id="start" value="0" step="1" min="0"></div>
+    <div class="derived" id="boardOut"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend><span class="n">03</span>Thread &amp; solver</legend>
+    <div class="row"><label for="lines">Max lines</label><input type="number" id="lines" value="2500" step="50" min="50"></div>
+    <label class="chk"><input type="checkbox" id="optAuto" checked> Stop when the picture is fully covered</label>
+    <div class="row"><label for="thr">Thread Ø <span class="u">mm</span></label><input type="number" id="thr" value="0.15" step="0.01" min="0.05"></div>
+    <div class="row"><label for="weight">Line weight ×</label><input type="number" id="weight" value="1" step="0.05" min="0.1"></div>
+    <div class="row"><label for="skip">Min nail skip</label><input type="number" id="skip" value="20" step="1" min="2"></div>
+    <div class="row"><label for="res">Resolution <span class="u">px</span></label><select id="res"><option>200</option><option selected>300</option><option>400</option></select></div>
+    <p class="sub">Line weight 1 = the darkness one thread really adds, so the preview is close to the real board. Too many lines on a small board turns it black; the solver stops when one more line would make it darker than the photo. Raise the weight for fewer, bolder lines.</p>
+    <button type="button" class="act pri" id="btnRun" disabled>Make string art</button>
+  </fieldset>
+
+  <fieldset>
+    <legend><span class="n">04</span>Alignment</legend>
+    <div class="row"><label for="alMode">Board position from</label><select id="alMode">
+      <option value="fit">3 nails measured</option><option value="man">centre + rotation</option></select></div>
+    <div id="alFit">
+      <p class="sub">Home X/Y, jog the nozzle just above each nail, look straight down and read X/Y off the LCD.</p>
+      <div class="pthead n4"><span>Nail</span><span>X</span><span>Y</span></div>
+      <div class="ptrow n4"><input type="number" id="fk0" value="0" step="1"><input type="number" id="fx0" step="0.1" placeholder="X"><input type="number" id="fy0" step="0.1" placeholder="Y"></div>
+      <div class="ptrow n4"><input type="number" id="fk1" value="60" step="1"><input type="number" id="fx1" step="0.1" placeholder="X"><input type="number" id="fy1" step="0.1" placeholder="Y"></div>
+      <div class="ptrow n4"><input type="number" id="fk2" value="120" step="1"><input type="number" id="fx2" step="0.1" placeholder="X"><input type="number" id="fy2" step="0.1" placeholder="Y"></div>
+      <div class="pthead n4"><span></span><span>Centre mark X</span><span>Y</span></div>
+      <div class="ptrow n4"><span>opt.</span><input type="number" id="mcx" step="0.1" placeholder="X"><input type="number" id="mcy" step="0.1" placeholder="Y"></div>
+    </div>
+    <div id="alMan" hidden>
+      <div class="row"><label for="cx">Centre X</label><input type="number" id="cx" value="110" step="0.1"></div>
+      <div class="row"><label for="cy">Centre Y</label><input type="number" id="cy" value="110" step="0.1"></div>
+      <div class="row"><label for="rot">Nail 0 angle <span class="u">° CCW from +X</span></label><input type="number" id="rot" value="0" step="0.1"></div>
+    </div>
+    <div class="derived" id="alOut"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend><span class="n">05</span>Motion</legend>
+    <div class="row"><label for="zTop">Travel Z (above nails)</label><input type="number" id="zTop" value="15" step="0.5" min="1"></div>
+    <div class="row"><label for="z1">First wrap Z</label><input type="number" id="z1" value="2" step="0.1" min="0.5"></div>
+    <div class="row"><label for="climb">Climb per wrap</label><input type="number" id="climb" value="0.15" step="0.01" min="0"></div>
+    <div class="row"><label for="zBand">Top of wrap band</label><input type="number" id="zBand" value="8" step="0.5" min="1"></div>
+    <div class="row"><label for="pOff">Path outside nails <span class="u">mm</span></label><input type="number" id="pOff" value="4.7" step="0.1" min="1"></div>
+    <div class="row"><label for="reach">Max reach past gap <span class="u">mm</span></label><input type="number" id="reach" value="30" step="1" min="5"></div>
+    <div class="row"><label for="fTr">Travel feed</label><input type="number" id="fTr" value="3000" step="100" min="100"></div>
+    <div class="row"><label for="fZ">Z feed</label><input type="number" id="fZ" value="300" step="10" min="10"></div>
+    <div class="row"><label for="fWr">Wrap feed</label><input type="number" id="fWr" value="1200" step="50" min="50"></div>
+    <div class="row"><label for="bedX">Bed X / Y limit</label><input type="number" id="bedX" value="220" step="1"></div>
+    <div class="row"><label for="pauseN">Pause every N lines <span class="u">0 = off</span></label><input type="number" id="pauseN" value="0" step="50" min="0"></div>
+    <label class="chk"><input type="checkbox" id="optStart" checked> Start: G92 Z0 at board top, lift, G28 X Y</label>
+    <label class="chk"><input type="checkbox" id="optM117" checked> LCD progress (M117)</label>
+    <p class="sub">Before starting, rest the nozzle on a sheet of paper on the bare board centre. The file sets that as Z0, lifts above the nails, then homes X and Y. Never <code>G28 Z</code> with the board on the bed.</p>
+  </fieldset>
+</form>
+
+<div class="stage">
+  <div class="viewbox">
+    <div class="vbar"><span class="hint" id="status">Load a photo to start</span><span class="spacer"></span>
+      <label class="chk" style="color:#8d9aa4"><input type="checkbox" id="optNails" checked> nails</label></div>
+    <div class="prog"><i id="bar"></i></div>
+    <div class="views">
+      <figure><figcaption><span>Photo &amp; target</span><span id="capT"></span></figcaption><canvas id="cvPhoto" width="700" height="700"></canvas></figure>
+      <figure><figcaption><span>String art preview</span><span id="capP"></span></figcaption><canvas id="cvArt" width="700" height="700"></canvas></figure>
+    </div>
+  </div>
+
+  <dl class="readouts" id="ro"></dl>
+  <div class="notes" id="notes"></div>
+
+  <div class="out">
+    <div class="outbar"><h2>Output</h2><span class="meta" id="meta"></span><span class="spacer"></span>
+      <button type="button" class="act" id="btnPng" disabled>Save preview</button>
+      <button type="button" class="act" id="btnSeq" disabled>Save nail order</button>
+      <button type="button" class="act" id="btnCheck" disabled>Save check run</button>
+      <button type="button" class="act pri" id="btnG" disabled>Save G-code</button></div>
+    <pre class="gcode" id="gpre">; G-code appears here after the string art is made</pre>
+  </div>
+
+  <footer class="foot">
+    <section><h3>The wrap move</h3><p>For each line the nozzle travels at travel Z along the chord, stops outside the circle on the line from the last nail through the gap beside the next nail, drops to the wrap height, slides along the outside behind the nail to the gap on its far side, and lifts. The thread falls into the gap because the gap lies on the line.</p></section>
+    <section><h3>Wrap height</h3><p>Each visit to a nail wraps one climb higher, like the winder's one wire pitch per turn, until the top of the wrap band. Heights are from the board top.</p></section>
+    <section><h3>Check run</h3><p>A short file that lifts, homes X/Y and stops over the centre and the three reference nails at 1&nbsp;mm above the nail tops. Run it before the real job to confirm the alignment by eye.</p></section>
+    <section><h3>Solver</h3><p>Greedy: from the current nail, pick the line whose pixels are darkest in what is left of the picture, then lighten those pixels by one thread's darkness. Lines repeat no pair and skip at least the minimum number of nails.</p></section>
+  </footer>
+</div>
+</div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const TAU=Math.PI*2, D2R=Math.PI/180, R2D=180/Math.PI;
+const f3=v=>(Math.abs(v)<5e-4?0:v).toFixed(3);
+const f1=v=>v.toFixed(1);
+const nv=(id,d)=>{const v=parseFloat($(id).value); return Number.isFinite(v)?v:d;};
+const wrapA=a=>{a=(a+Math.PI)%TAU; if(a<0)a+=TAU; return a-Math.PI;};
+
+let IMG=null, IMGNAME='portrait';
+const view={z:1,ox:0,oy:0};          // offset in circle diameters
+let TARGET=null, RESULT=null, GC=null, job=0, stale=true;
+
+function params(){
+  const N=Math.max(3,Math.round(nv('nN',180)));
+  return {
+    N, dia:nv('dia',190), nailD:nv('nailD',1.2), nailH:nv('nailH',12),
+    start:((Math.round(nv('start',0))%N)+N)%N,
+    lines:Math.max(1,Math.round(nv('lines',1500))), thr:nv('thr',0.15), weight:nv('weight',1),
+    skip:Math.max(1,Math.min(Math.round(nv('skip',20)),Math.floor(N/2)-1)), S:+$('res').value,
+    bri:+$('bri').value, con:+$('con').value, gam:+$('gam').value,
+    zTop:nv('zTop',15), z1:nv('z1',2), climb:nv('climb',0.15), zBand:nv('zBand',8),
+    pOff:nv('pOff',4.7), reach:nv('reach',30), fTr:nv('fTr',3000), fZ:nv('fZ',300), fWr:nv('fWr',1200),
+    bed:nv('bedX',220), pauseN:Math.max(0,Math.round(nv('pauseN',0))),
+    startSeq:$('optStart').checked, m117:$('optM117').checked
+  };
+}
+
+/* ---------- photo -> target darkness ---------- */
+function placeImg(ctx,size){
+  const s=size*view.z/Math.min(IMG.width,IMG.height), w=IMG.width*s, h=IMG.height*s;
+  ctx.drawImage(IMG, size/2+view.ox*size-w/2, size/2+view.oy*size-h/2, w, h);
+}
+function makeTarget(){
+  if(!IMG){ TARGET=null; return; }
+  const p=params(), S=p.S, c=document.createElement('canvas'); c.width=c.height=S;
+  const x=c.getContext('2d',{willReadFrequently:true});
+  x.fillStyle='#fff'; x.fillRect(0,0,S,S); placeImg(x,S);
+  const im=x.getImageData(0,0,S,S).data, dark=new Float32Array(S*S), show=x.createImageData(S,S);
+  const r2=(S/2)*(S/2);
+  for(let y=0;y<S;y++) for(let X=0;X<S;X++){
+    const i=y*S+X, q=i*4, dx=X+0.5-S/2, dy=y+0.5-S/2;
+    let v=(0.299*im[q]+0.587*im[q+1]+0.114*im[q+2])/255;
+    v=(v-0.5)*p.con+0.5+p.bri; v=Math.min(1,Math.max(0,v)); v=Math.pow(v,p.gam);
+    const inside=dx*dx+dy*dy<=r2;
+    dark[i]=inside?1-v:0;
+    const g=Math.round(v*255); show.data[q]=show.data[q+1]=show.data[q+2]=g; show.data[q+3]=inside?255:0;
+  }
+  x.putImageData(show,0,0);
+  TARGET={S,dark,canvas:c};
+}
+
+/* ---------- geometry helpers ---------- */
+const theta=(k,N)=>TAU*k/N;
+let LCACHE=new Map(), LKEY='';
+function nailPx(S,N){ const c=S/2, r=S/2-0.5, out=[];
+  for(let k=0;k<N;k++){ const a=theta(k,N); out.push([c+r*Math.cos(a), c-r*Math.sin(a)]); } return out; }
+function linePx(i,j,S,N,NP){
+  if(i>j){const t=i;i=j;j=t;}
+  const key=i*N+j; let L=LCACHE.get(key); if(L) return L;
+  const [x0,y0]=NP[i],[x1,y1]=NP[j], n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0)));
+  const tmp=new Int32Array(n+1); let m=0, last=-1;
+  for(let t=0;t<=n;t++){
+    const x=Math.min(S-1,Math.max(0,Math.floor(x0+(x1-x0)*t/n))), y=Math.min(S-1,Math.max(0,Math.floor(y0+(y1-y0)*t/n)));
+    const idx=y*S+x; if(idx!==last){tmp[m++]=idx; last=idx;}
+  }
+  L=tmp.slice(0,m); LCACHE.set(key,L); return L;
+}
+
+/* ---------- solver ---------- */
+async function solve(){
+  if(!TARGET) return;
+  const my=++job, p=params(), S=TARGET.S, N=p.N;
+  const key=S+'/'+N; if(key!==LKEY){ LCACHE=new Map(); LKEY=key; }
+  const NP=nailPx(S,N), res=Float32Array.from(TARGET.dark), mmpp=p.dia/S, w=p.thr/mmpp*p.weight;
+  const used=new Uint8Array(N*N), seq=[p.start]; let cur=p.start, stopEarly=false; const AUTO=$('optAuto').checked;
+  RESULT=null; GC=null; setButtons(); $('btnRun').textContent='Stop';
+  const t0=performance.now();
+  for(let step=0;step<p.lines;step++){
+    let best=-Infinity, bj=-1;
+    for(let j=0;j<N;j++){
+      let dd=Math.abs(j-cur); dd=Math.min(dd,N-dd); if(dd<p.skip||used[cur*N+j]) continue;
+      const L=linePx(cur,j,S,N,NP); let s=0; for(let k=0;k<L.length;k++) s+=res[L[k]];
+      s/=L.length; if(s>best){best=s;bj=j;}
+    }
+    if(bj<0||(AUTO&&best<=0)) { stopEarly=bj>=0; break; }
+    const L=linePx(cur,bj,S,N,NP); for(let k=0;k<L.length;k++) res[L[k]]-=w;
+    used[cur*N+bj]=used[bj*N+cur]=1; seq.push(bj); cur=bj;
+    if(step%25===24){
+      $('bar').style.width=(100*step/p.lines).toFixed(1)+'%';
+      $('status').textContent=`Solving… ${step+1} / ${p.lines} lines`;
+      drawArt(seq,p);
+      await new Promise(r=>setTimeout(r,0));
+      if(my!==job) return;
+    }
+  }
+  $('bar').style.width='100%';
+  $('status').textContent=`${seq.length-1} lines in ${((performance.now()-t0)/1000).toFixed(1)} s`+(stopEarly?' · stopped early: the picture is fully covered':'');
+  $('btnRun').textContent='Make string art';
+  RESULT={seq,p}; stale=false;
+  drawArt(seq,p); build();
+}
+
+/* ---------- drawing ---------- */
+function boardXf(W,dia){ const k=W*0.94/dia; return {k,c:W/2}; }
+function drawNails(ctx,W,p){
+  if(!$('optNails').checked) return;
+  const {k,c}=boardXf(W,p.dia), R=p.dia/2;
+  ctx.fillStyle='#8a7550';
+  for(let i=0;i<p.N;i++){ const a=theta(i,p.N); ctx.beginPath();
+    ctx.arc(c+R*k*Math.cos(a), c-R*k*Math.sin(a), Math.max(1,p.nailD/2*k), 0, TAU); ctx.fill(); }
+  ctx.fillStyle='#b1552a'; ctx.font='12px IBM Plex Mono, monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  for(let i=0;i<p.N;i+=Math.max(10,Math.round(p.N/18/10)*10)){ const a=theta(i,p.N);
+    ctx.fillText(String(i), c+(R*k+14)*Math.cos(a), c-(R*k+14)*Math.sin(a)); }
+}
+function drawArt(seq,p){
+  const cv=$('cvArt'), W=cv.width, x=cv.getContext('2d'), {k,c}=boardXf(W,p.dia), R=p.dia/2;
+  x.fillStyle='#f4f1ea'; x.fillRect(0,0,W,W);
+  x.fillStyle='#fff'; x.beginPath(); x.arc(c,c,R*k+6,0,TAU); x.fill();
+  if(seq&&seq.length>1){
+    x.strokeStyle='rgba(0,0,0,0.92)'; x.lineWidth=Math.max(0.2,p.thr*k);
+    const pt=i=>{const a=theta(i,p.N); return [c+R*k*Math.cos(a), c-R*k*Math.sin(a)];};
+    for(let t=1;t<seq.length;t++){ const a=pt(seq[t-1]), b=pt(seq[t]); x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke(); }
+  }
+  drawNails(x,W,p);
+  $('capP').textContent=seq?`${seq.length-1} lines`:'';
+}
+function drawPhoto(){
+  const cv=$('cvPhoto'), W=cv.width, x=cv.getContext('2d'), p=params(), {k,c}=boardXf(W,p.dia), R=p.dia/2;
+  x.fillStyle='#2a3036'; x.fillRect(0,0,W,W);
+  if(IMG){
+    const D=2*R*k; x.save(); x.globalAlpha=0.3; x.translate(c-D/2,c-D/2); placeImg(x,D); x.restore();
+    if(TARGET){ x.imageSmoothingEnabled=true; x.drawImage(TARGET.canvas,c-D/2,c-D/2,D,D); }
+  } else {
+    x.fillStyle='#8d9aa4'; x.font='16px Barlow, sans-serif'; x.textAlign='center'; x.fillText('Choose a photo',c,c);
+  }
+  x.strokeStyle='#b1552a'; x.lineWidth=1.5; x.beginPath(); x.arc(c,c,R*k,0,TAU); x.stroke();
+  drawNails(x,W,p);
+  $('capT').textContent=TARGET?`${TARGET.S}×${TARGET.S} px · ${(p.dia/TARGET.S).toFixed(2)} mm/px`:'';
+}
+
+/* ---------- alignment ---------- */
+function alignment(p){
+  const R=p.dia/2, out={ok:true,notes:[],resid:[]};
+  if($('alMode').value==='man'){
+    out.cx=nv('cx',110); out.cy=nv('cy',110); out.rot=nv('rot',0)*D2R; out.src='manual'; return out;
+  }
+  const Q=[],M=[],lab=[];
+  for(let r=0;r<3;r++){
+    const kk=Math.round(nv('fk'+r,NaN)), X=parseFloat($('fx'+r).value), Y=parseFloat($('fy'+r).value);
+    if(Number.isFinite(kk)&&Number.isFinite(X)&&Number.isFinite(Y)){
+      const a=theta(((kk%p.N)+p.N)%p.N,p.N); Q.push([R*Math.cos(a),R*Math.sin(a)]); M.push([X,Y]); lab.push('nail '+kk);
+    }
+  }
+  const mx=parseFloat($('mcx').value), my=parseFloat($('mcy').value);
+  if(Number.isFinite(mx)&&Number.isFinite(my)){ Q.push([0,0]); M.push([mx,my]); lab.push('centre'); }
+  if(Q.length<2){
+    out.cx=nv('cx',110); out.cy=nv('cy',110); out.rot=nv('rot',0)*D2R; out.src='none'; out.ok=false; return out;
+  }
+  const n=Q.length, qb=[0,0], mb=[0,0];
+  Q.forEach(q=>{qb[0]+=q[0]/n;qb[1]+=q[1]/n;}); M.forEach(m=>{mb[0]+=m[0]/n;mb[1]+=m[1]/n;});
+  let sd=0,sc=0,sq=0;
+  for(let i=0;i<n;i++){ const a=[Q[i][0]-qb[0],Q[i][1]-qb[1]], b=[M[i][0]-mb[0],M[i][1]-mb[1]];
+    sd+=a[0]*b[0]+a[1]*b[1]; sc+=a[0]*b[1]-a[1]*b[0]; sq+=a[0]*a[0]+a[1]*a[1]; }
+  const rot=Math.atan2(sc,sd), cr=Math.cos(rot), sr=Math.sin(rot);
+  out.rot=rot; out.cx=mb[0]-(cr*qb[0]-sr*qb[1]); out.cy=mb[1]-(sr*qb[0]+cr*qb[1]);
+  out.scale=Math.hypot(sd,sc)/sq; out.src='fit';
+  for(let i=0;i<n;i++){ const px=out.cx+cr*Q[i][0]-sr*Q[i][1], py=out.cy+sr*Q[i][0]+cr*Q[i][1];
+    out.resid.push([lab[i],Math.hypot(M[i][0]-px,M[i][1]-py)]); }
+  return out;
+}
+
+/* ---------- G-code ---------- */
+function build(){
+  const p=params(), A=alignment(p), R=p.dia/2, Rp=R+p.pOff, N=p.N, d=Math.PI/N;
+  renderAlign(p,A);
+  if(!RESULT){ GC=null; renderOut(p,A,null); return; }
+  const seq=RESULT.seq, cr=Math.cos(A.rot), sr=Math.sin(A.rot);
+  const toM=(bx,by)=>[A.cx+cr*bx-sr*by, A.cy+sr*bx+cr*by];
+  const polar=(r,a)=>toM(r*Math.cos(a),r*Math.sin(a));
+  const wraps=new Int32Array(N); let far=0, farMax=0, off=0, maxW=0, capped=0;
+  let time=0, thread=0, last=null;
+  const chk=pt=>{ if(pt[0]<0||pt[1]<0||pt[0]>p.bed||pt[1]>p.bed) off++; };
+  const mv=(pt,f,g='G1',ft=f)=>{ chk(pt); if(last) time+=Math.hypot(pt[0]-last[0],pt[1]-last[1])/ft*60; last=pt;
+    return `${g} X${f3(pt[0])} Y${f3(pt[1])}${f?` F${Math.round(f)}`:''}`; };
+  const L=[], tot=seq.length-1;
+  L.push(`; String art G-code — ${IMGNAME}`,
+    `; ${N} nails on Ø${p.dia} mm, start nail ${p.start}, ${tot} lines, thread Ø${p.thr} mm`,
+    `; Board centre X${f3(A.cx)} Y${f3(A.cy)}, nail 0 at ${f3(A.rot*R2D)} deg CCW from +X (${A.src})`,
+    `; Z0 = board top. Travel Z ${p.zTop}, wraps ${p.z1}..${p.zBand} mm, +${p.climb} mm per wrap`,
+    `; Outside path radius ${f3(Rp)} mm`,
+    `;`,
+    p.startSeq?`; START: rest the nozzle on paper on the bare board centre, then run this file.`:`; START: X/Y homed and Z0 set at the board top before running.`,
+    `; Never send G28 Z with the board on the bed.`,
+    `G21`,`G90`);
+  if(p.startSeq) L.push(`G92 Z0`,`G0 Z${f3(p.zTop)} F${Math.round(p.fZ)}`,`G28 X Y`);
+  else L.push(`G0 Z${f3(p.zTop)} F${Math.round(p.fZ)}`);
+  time+=p.zTop/p.fZ*60;
+  const s0=seq[0];
+  L.push(mv(polar(Rp,theta(s0,N)),p.fTr,'G0'), `G1 Z${f3(p.z1)} F${Math.round(p.fZ)}`);
+  if(p.m117) L.push(`M117 Tie thread on nail ${s0}`);
+  L.push(`M0 Tie thread to nail ${s0}`, `G1 Z${f3(p.zTop)} F${Math.round(p.fZ)}`);
+  wraps[s0]++;
+  for(let t=1;t<=tot;t++){
+    const i=seq[t-1], j=seq[t], ti=theta(i,N), tj=theta(j,N);
+    const s=wrapA(ti-tj)>0?1:-1, gin=tj+s*d, gout=tj-s*d;
+    const Pi=[R*Math.cos(ti),R*Math.sin(ti)], G=[R*Math.cos(gin),R*Math.sin(gin)];
+    let dx=G[0]-Pi[0], dy=G[1]-Pi[1]; const ln=Math.hypot(dx,dy); dx/=ln; dy/=ln;
+    thread+=Math.hypot(R*Math.cos(tj)-Pi[0],R*Math.sin(tj)-Pi[1])+Math.PI*p.nailD;
+    const b=2*(G[0]*dx+G[1]*dy), c=R*R-Rp*Rp, tt=(-b+Math.sqrt(b*b-4*c))/2;
+    if(tt>p.reach) far++; farMax=Math.max(farMax,tt);
+    const Ab=[G[0]+tt*dx,G[1]+tt*dy], aA=Math.atan2(Ab[1],Ab[0]);
+    const zRaw=p.z1+wraps[j]*p.climb, z=Math.min(zRaw,p.zBand); if(zRaw>p.zBand) capped++;
+    wraps[j]++; maxW=Math.max(maxW,wraps[j]);
+    if(p.m117&&(t===1||t%25===0)) L.push(`M117 Line ${t}/${tot} nail ${j}`);
+    L.push(`; ${t}: ${i} -> ${j}`);
+    L.push(mv(toM(Ab[0],Ab[1]),p.fTr,'G0'));
+    L.push(`G1 Z${f3(z)} F${Math.round(p.fZ)}`); time+=(p.zTop-z)/p.fZ*60;
+    const dl=wrapA(gout-aA), n=Math.max(1,Math.ceil(Math.abs(dl)/(2*D2R)));
+    for(let m=1;m<=n;m++) L.push(mv(polar(Rp,aA+dl*m/n), m===1?p.fWr:0, 'G1', p.fWr));
+    L.push(`G1 Z${f3(p.zTop)} F${Math.round(p.fZ)}`); time+=(p.zTop-z)/p.fZ*60;
+    if(p.pauseN&&t%p.pauseN===0&&t<tot) L.push(`M0 Line ${t} done - check thread`);
+  }
+  const sl=seq[tot];
+  L.push(mv(polar(Rp,theta(sl,N)),p.fTr,'G0'), `G1 Z${f3(p.z1)} F${Math.round(p.fZ)}`);
+  if(p.m117) L.push(`M117 Tie off on nail ${sl}`);
+  L.push(`M0 Tie off on nail ${sl}`, `G0 Z${f3(p.zTop)} F${Math.round(p.fZ)}`,
+    `G0 X5 Y${f3(Math.max(0,p.bed-10))} F${Math.round(p.fTr)}`, `M400`);
+  if(p.m117) L.push(`M117 String art done`);
+  GC={text:L.join('\n')+'\n', time:time*1.15, thread, far, farMax, off, maxW, capped, tot, A};
+  renderOut(p,A,GC);
+}
+function checkRun(){
+  const p=params(), A=alignment(p), R=p.dia/2, cr=Math.cos(A.rot), sr=Math.sin(A.rot);
+  const toM=(bx,by)=>[A.cx+cr*bx-sr*by, A.cy+sr*bx+cr*by], zv=p.nailH+1;
+  const L=[`; String art alignment check — stops 1 mm above the nail tops`,`; START: nozzle resting on paper on the bare board centre`,`G21`,`G90`];
+  if(p.startSeq) L.push(`G92 Z0`,`G0 Z${f3(p.zTop)} F${Math.round(p.fZ)}`,`G28 X Y`); else L.push(`G0 Z${f3(p.zTop)} F${Math.round(p.fZ)}`);
+  const pts=[['centre',0,0]];
+  for(let r=0;r<3;r++){ const kk=Math.round(nv('fk'+r,r*p.N/3)); const a=theta(((kk%p.N)+p.N)%p.N,p.N); pts.push(['nail '+kk,R*Math.cos(a),R*Math.sin(a)]); }
+  for(const [lab,bx,by] of pts){ const m=toM(bx,by);
+    const z=lab==='centre'?1:zv;
+    L.push(`G0 X${f3(m[0])} Y${f3(m[1])} F${Math.round(p.fTr)}`,`G1 Z${f3(z)} F${Math.round(p.fZ)}`,`M117 Over ${lab}?`,`M0 Over ${lab}?`,`G0 Z${f3(p.zTop)} F${Math.round(p.fZ)}`); }
+  L.push(`G0 X5 Y${f3(Math.max(0,p.bed-10))} F${Math.round(p.fTr)}`,`M400`);
+  return L.join('\n')+'\n';
+}
+
+/* ---------- readouts ---------- */
+function renderAlign(p,A){
+  let h='';
+  if(A.src==='none') h='<span class="warnt">Enter X/Y for at least two nails (or nails + centre mark).</span> Using the centre + rotation fields meanwhile.';
+  else {
+    h=`centre <b>${f1(A.cx)}, ${f1(A.cy)}</b> · nail 0 at <b>${(A.rot*R2D).toFixed(2)}°</b>`;
+    if(A.src==='fit'){
+      h+=`<br>circle Ø from fit <b>${(A.scale*p.dia).toFixed(1)}</b> mm`;
+      A.resid.forEach(([l,e])=>{ h+=`<br>${l}: off by <span class="${e>0.5?'badt':''}">${e.toFixed(2)} mm</span>`; });
+    }
+  }
+  $('alOut').innerHTML=h;
+  const pitch=Math.PI*p.dia/p.N, Rp=p.dia/2+p.pOff;
+  $('boardOut').innerHTML=`pitch <b>${pitch.toFixed(2)}</b> mm · gap <b>${(pitch-p.nailD).toFixed(2)}</b> mm<br>nozzle path Ø <b>${(2*Rp).toFixed(1)}</b> mm`;
+}
+function renderOut(p,A,G){
+  const ro=[], notes=[];
+  const add=(k,v,u,hot)=>ro.push(`<div class="ro${hot?' hot':''}"><dt>${k}</dt><dd>${v}<s>${u||''}</s></dd></div>`);
+  if(G){
+    const h=Math.floor(G.time/3600), m=Math.round(G.time%3600/60);
+    add('Lines',G.tot); add('Thread',(G.thread/1000).toFixed(0),'m'); add('Run time',`${h}:${String(m).padStart(2,'0')}`,'h:mm');
+    add('Max wraps',G.maxW,'/ nail',G.capped>0); add('Longest reach',G.farMax.toFixed(1),'mm',G.far>0);
+    add('G-code',(G.text.length/1024).toFixed(0),'KB');
+    const cover=G.thread*p.thr/(Math.PI*p.dia*p.dia/4);
+    if(G.off) notes.push(['bad','Off bed',`${G.off} moves leave the 0–${p.bed} mm bed. Check the board centre.`]);
+    if(A.src==='none') notes.push(['bad','Not aligned','No nail measurements entered: the G-code uses the centre + rotation fields as they stand.']);
+    if(A.src==='fit') A.resid.forEach(([l,e])=>{ if(e>0.5) notes.push(['warn','Alignment',`${l} is ${e.toFixed(2)} mm off the fit. Re-measure it; the thread needs about ±0.5 mm.`]); });
+    if(A.src==='fit'&&Math.abs(A.scale-1)>0.01) notes.push(['warn','Scale',`The measured circle is ${(A.scale*p.dia).toFixed(1)} mm, not ${p.dia}. Check the template printed at 100%.`]);
+    if(G.far) notes.push(['warn','Shallow lines',`${G.far} lines drop more than ${p.reach} mm past the gap. Raise the minimum skip.`]);
+    if(G.capped) notes.push(['warn','Wrap band',`Some nails reach the top of the wrap band (${p.zBand} mm); later wraps stay there.`]);
+    if(cover>1.6) notes.push(['warn','Too dark',`The thread would cover the circle about ${cover.toFixed(1)}× over. Use fewer lines or thinner thread.`]);
+    if(!notes.length) notes.push(['ok','Ready',`Rest the nozzle on paper on the board centre, then run the file.`]);
+    $('meta').textContent=`${G.tot} lines · nail order from ${p.start}`;
+    const lines=G.text.split('\n'); $('gpre').textContent=lines.slice(0,140).join('\n')+(lines.length>140?`\n… ${lines.length-140} more lines`:'');
+  } else {
+    $('gpre').textContent=IMG?'; Press "Make string art" to solve the nail order':'; Load a photo to start';
+    $('meta').textContent='';
+  }
+  if(stale&&IMG) notes.unshift(['warn','Changed','Photo or solver settings changed. Press "Make string art" to update.']);
+  $('ro').innerHTML=ro.join('');
+  $('notes').innerHTML=notes.map(([c,k,t])=>`<div class="note n-${c}"><span class="k">${k}</span><span class="t">${t}</span></div>`).join('');
+  setButtons();
+}
+function setButtons(){
+  $('btnRun').disabled=!IMG;
+  ['btnG','btnSeq','btnPng','btnCheck'].forEach(b=>$(b).disabled=!GC);
+}
+
+/* ---------- files ---------- */
+function save(name,blob){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
+const base=()=>{ const p=RESULT.p; return `stringart_${IMGNAME.replace(/\.[^.]+$/,'').replace(/[^\w-]+/g,'_')}_${p.N}n_${RESULT.seq.length-1}l`; };
+$('btnG').onclick=()=>GC&&save(base()+'.gcode',new Blob([GC.text],{type:'text/plain'}));
+$('btnCheck').onclick=()=>save('stringart_alignment_check.gcode',new Blob([checkRun()],{type:'text/plain'}));
+$('btnSeq').onclick=()=>{ if(!RESULT) return; const s=RESULT.seq;
+  const txt=`# ${RESULT.p.N} nails, ${s.length-1} lines, nail 0 at +X, numbers CCW from above\n# step,nail\n`+s.map((n,i)=>`${i},${n}`).join('\n')+'\n';
+  save(base()+'_nails.csv',new Blob([txt],{type:'text/csv'})); };
+$('btnPng').onclick=()=>$('cvArt').toBlob(b=>save(base()+'.png',b));
+
+/* ---------- events ---------- */
+$('file').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return; IMGNAME=f.name;
+  const img=new Image(); img.onload=()=>{ IMG=img; view.z=1; view.ox=view.oy=0; $('zoom').value=1; touchedPhoto(); $('status').textContent='Adjust the crop, then press "Make string art"'; };
+  img.src=URL.createObjectURL(f);
+};
+function touchedPhoto(){ job++; $('btnRun').textContent='Make string art'; stale=true; makeTarget(); drawPhoto(); build(); }
+const PHOTO=new Set(['zoom','bri','con','gam','res','dia']), SOLVE=new Set(['nN','lines','thr','weight','skip','start','optAuto']);
+let pend=null;
+$('form').addEventListener('input',e=>{
+  const id=e.target.id;
+  if(id==='zoom') view.z=+$('zoom').value;
+  if(id==='alMode'){ $('alFit').hidden=$('alMode').value!=='fit'; $('alMan').hidden=$('alMode').value!=='man'; }
+  clearTimeout(pend);
+  pend=setTimeout(()=>{
+    if(PHOTO.has(id)) touchedPhoto();
+    else if(SOLVE.has(id)){ job++; $('btnRun').textContent='Make string art'; stale=true; drawPhoto(); if(RESULT) drawArt(RESULT.seq,RESULT.p); else drawArt(null,params()); build(); }
+    else { drawPhoto(); build(); }
+  },120);
+});
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('optNails').onchange=()=>{ drawPhoto(); if(RESULT) drawArt(RESULT.seq,RESULT.p); else drawArt(null,params()); };
+$('btnRun').onclick=()=>{ if($('btnRun').textContent==='Stop'){ job++; $('btnRun').textContent='Make string art'; $('status').textContent='Stopped'; return; } solve(); };
+(function(){
+  const cv=$('cvPhoto'); let drag=null, raf=0;
+  const redraw=()=>{ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; makeTarget(); drawPhoto(); }); };
+  cv.addEventListener('pointerdown',e=>{ if(!IMG) return; drag=[e.clientX,e.clientY]; cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; });
+  cv.addEventListener('pointermove',e=>{ if(!drag) return; const r=cv.getBoundingClientRect(), D=r.width*0.94;
+    view.ox+=(e.clientX-drag[0])/D; view.oy+=(e.clientY-drag[1])/D; drag=[e.clientX,e.clientY]; redraw(); });
+  const end=()=>{ if(!drag) return; drag=null; cv.style.cursor='grab'; touchedPhoto(); };
+  cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+  cv.addEventListener('wheel',e=>{ if(!IMG) return; e.preventDefault();
+    view.z=Math.min(4,Math.max(1,view.z*Math.exp(-e.deltaY*0.0015))); $('zoom').value=view.z; redraw();
+    clearTimeout(pend); pend=setTimeout(touchedPhoto,250); },{passive:false});
+})();
+drawPhoto(); drawArt(null,params()); build();
+</script>
+</body></html>
